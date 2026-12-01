@@ -135,7 +135,7 @@ export function SiteHeader() {
                 {!isAdminRoute && <ListRow href={accountHref}>{accountLabel}</ListRow>}
                 <button className="btn mt-2" onClick={() => { setOpen(false); signOut(); }}>Log out</button>
               </>
-            ) : !isAdminRoute && <Link href="/login" className="btn mt-2" onClick={() => setOpen(false)}>Customer Log in</Link>}
+            ) : !isAdminRoute && <Link href="/login" className="btn mt-2" onClick={() => setOpen(false)}>Internet Banking Login</Link>}
             <button className="btn outline" onClick={toggle}>{dark ? "Switch to light mode" : "Switch to dark mode"}</button>
           </div>
         </nav>
