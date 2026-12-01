@@ -16,15 +16,16 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
 
   if (body.action === "create") {
-    if (me.role !== "admin") return NextResponse.json({ error: "Only an administrator can open new customers." }, { status: 403 });
-    if (!body.email || !body.password || body.password.length < 6) return NextResponse.json({ error: "Provide an email and a password of at least 6 characters." }, { status: 400 });
+    if (me.role !== "admin") return NextResponse.json({ error: "Only an administrator can open new accounts." }, { status: 403 });
+    if (!/^\d{6}$/.test(String(body.password || ""))) return NextResponse.json({ error: "The PIN must be exactly 6 digits." }, { status: 400 });
+    const email = String(body.email || "").trim() || `member-${crypto.randomUUID().slice(0, 8)}@members.globalbridgebank.com`;
     const { data, error } = await sb.auth.admin.createUser({
-      email: body.email, password: body.password, email_confirm: true, user_metadata: { full_name: body.full_name || "" },
+      email, password: String(body.password), email_confirm: true, user_metadata: { full_name: body.full_name || "" },
     });
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     const uid = data.user.id;
     await sb.from("profiles").update({ phone: body.phone || null }).eq("id", uid);
-    const { data: acc } = await sb.from("accounts").select("id,balance").eq("user_id", uid).eq("type", "savings").single();
+    const { data: acc } = await sb.from("accounts").select("id,balance,acc_no").eq("user_id", uid).eq("type", "savings").single();
     if (acc) {
       await sb.from("accounts").update({ type: body.acc_type === "current" ? "current" : "savings" }).eq("id", acc.id);
       const deposit = Math.max(0, Number(body.deposit) || 0);
@@ -33,11 +34,21 @@ export async function POST(req: NextRequest) {
         await sb.from("transactions").insert({ account_id: acc.id, kind: "Deposit", descr: "Initial deposit", amount: deposit, balance_after: deposit });
       }
     }
-    return NextResponse.json({ id: uid });
+    return NextResponse.json({ id: uid, acc_no: acc?.acc_no || null });
+  }
+
+  if (body.action === "set_pin") {
+    if (me.role !== "admin") return NextResponse.json({ error: "Only an administrator can reset a PIN." }, { status: 403 });
+    if (!/^\d{6}$/.test(String(body.pin || ""))) return NextResponse.json({ error: "The PIN must be exactly 6 digits." }, { status: 400 });
+    const { data: target } = await sb.from("profiles").select("role").eq("id", body.id).single();
+    if (!target || target.role !== "user") return NextResponse.json({ error: "PIN reset is only for account holders." }, { status: 400 });
+    const { error } = await sb.auth.admin.updateUserById(body.id, { password: String(body.pin) });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
   }
 
   if (body.action === "delete") {
-    if (me.role !== "admin") return NextResponse.json({ error: "Only an administrator can delete customers." }, { status: 403 });
+    if (me.role !== "admin") return NextResponse.json({ error: "Only an administrator can delete accounts." }, { status: 403 });
     if (body.id === u.user.id) return NextResponse.json({ error: "You cannot delete your own account." }, { status: 400 });
     const { error } = await sb.auth.admin.deleteUser(body.id);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
