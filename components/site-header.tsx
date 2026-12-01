@@ -50,7 +50,7 @@ export function SiteHeader() {
           {!isAdminRoute && <Link href="/branches">Branches</Link>}
           {!isAdminRoute && <Link href="/contact">Contact us</Link>}
           <button className="topbtn" onClick={toggle} aria-label="Toggle color theme">{dark ? "Light" : "Dark"}</button>
-          {userId ? (
+          {userId && profile?.role === "user" ? (
             <>
               {!isAdminRoute && <Link href={accountHref} className="login-pill"><LockIcon /> {accountLabel}</Link>}
               <button className="login-pill" onClick={() => signOut()}>LOG OUT</button>
@@ -130,7 +130,7 @@ export function SiteHeader() {
         <nav id="mobile-site-nav" className="border-t px-4 pb-5 pt-3 lg:hidden" style={{ borderColor: "var(--ln)", background: "var(--bg)", maxHeight: "calc(100vh - 70px)", overflowY: "auto" }}>
           <div className="mx-auto grid max-w-6xl gap-2">
             {!isAdminRoute && links.map((l) => <ListRow key={l.href} href={l.href}>{l.label}</ListRow>)}
-            {userId ? (
+            {userId && profile?.role === "user" ? (
               <>
                 {!isAdminRoute && <ListRow href={accountHref}>{accountLabel}</ListRow>}
                 <button className="btn mt-2" onClick={() => { setOpen(false); signOut(); }}>Log out</button>
