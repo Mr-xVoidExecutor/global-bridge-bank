@@ -26,7 +26,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (loading) return;
     if (!userId) { router.replace("/login"); return; }
-    if (typeof window !== "undefined" && sessionStorage.getItem("otp_ok") !== "1") { router.replace("/login"); return; }
     if (profile && profile.role !== "user") router.replace("/admin/dashboard");
   }, [loading, userId, profile, router]);
 
