@@ -8,7 +8,9 @@ export async function adminApi(body: Record<string, unknown>) {
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
   });
-  const json = await res.json();
-  if (!res.ok) throw new Error(json.error || "Something went wrong.");
+  const text = await res.text();
+  let json: any = {};
+  try { json = text ? JSON.parse(text) : {}; } catch { json = { error: `Server error (${res.status}). Check Vercel logs.` }; }
+  if (!res.ok) throw new Error(json.error || `Something went wrong (${res.status}).`);
   return json;
 }
