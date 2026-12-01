@@ -12,55 +12,21 @@
   --ac:#C9962B; --ln:#25363C; --ok:#4CC48A; --er:#FF8A80; --on:#06191A;
   color-scheme: dark;
 }
-*{box-sizing:border-box}
-html{scroll-padding-top:72px;scroll-behavior:smooth;max-width:100%;overflow-x:clip}
+html{ scroll-padding-top: 64px; }
 body{
-  margin:0;min-width:320px;max-width:100%;overflow-x:clip;
-  background:var(--bg);color:var(--ink);
-  font-family:'Inter','Segoe UI',sans-serif;
+  background: var(--bg); color: var(--ink);
+  font-family: 'Inter','Segoe UI',sans-serif;
 }
-img,svg,video,canvas{max-width:100%;height:auto}
-main{min-width:0}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;min-width:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;background:var(--pr);color:var(--on);border:0;border-radius:9px;padding:.65rem 1.1rem;min-height:40px;font-weight:600;cursor:pointer;text-align:center;white-space:normal}
-.btn:hover{opacity:.92}
-.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.btn.outline{background:transparent;color:var(--pr);border:1.5px solid var(--pr)}
-.btn.danger{background:var(--er);color:#fff}
-.btn.sm{padding:.4rem .7rem;min-height:36px;font-size:.875rem}
-.input{display:block;width:100%;max-width:100%;min-width:0;padding:.7rem .75rem;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-.label{display:block;font-size:.825rem;color:var(--mu);margin:.5rem 0 .25rem}
-.tag{display:inline-flex;align-items:center;max-width:100%;font-size:.75rem;padding:.35rem .6rem;border-radius:10px;background:var(--bg);border:1px solid var(--ln);white-space:normal;overflow-wrap:anywhere}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{padding:.6rem .65rem;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}
-th{color:var(--mu);font-weight:500}
-.cr{color:var(--ok)} .dr{color:var(--er)}
-/* Keep wide data readable without letting it stretch the entire page. */
-.overflow-x-auto{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-.overflow-x-auto table{min-width:max-content}
-input,select,textarea,button{font:inherit}
-button,a{-webkit-tap-highlight-color:transparent}
-@media(max-width:767px){
-  html{scroll-padding-top:60px}
-  .card{border-radius:10px}
-  .btn{min-height:42px}
-  .btn.sm{min-height:38px}
-  .input{font-size:16px;min-height:44px}
-  th,td{padding:.55rem .6rem;font-size:.82rem}
-  h1{overflow-wrap:anywhere}
-  .mobile-stack{flex-direction:column!important;align-items:stretch!important}
-  .mobile-full{width:100%!important}
-}
-@media(max-width:380px){
-  .btn{padding:.6rem .75rem;font-size:.875rem}
-  .btn.sm{padding:.35rem .55rem;font-size:.8rem}
-}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-@media print{
-  body{background:#fff;color:#000}
-  .no-print,header,footer{display:none!important}
-  .card{border:0}
-}
+.card{ background: var(--sf); border:1px solid var(--ln); border-radius: 12px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:.4rem; background:var(--pr); color:var(--on); border:0; border-radius:9px; padding:.6rem 1.1rem; font-weight:600; cursor:pointer; }
+.btn:hover{ opacity:.92; }
+.btn.outline{ background:transparent; color:var(--pr); border:1.5px solid var(--pr); }
+.btn.danger{ background:var(--er); color:#fff; }
+.btn.sm{ padding:.35rem .7rem; font-size:.875rem; }
+.input{ width:100%; padding:.6rem .75rem; border:1px solid var(--ln); border-radius:8px; background:var(--bg); color:var(--ink); }
+.label{ display:block; font-size:.825rem; color:var(--mu); margin:.5rem 0 .25rem; }
+.tag{ font-size:.75rem; padding:.1rem .5rem; border-radius:10px; background:var(--bg); border:1px solid var(--ln); }
+table{ width:100%; border-collapse:collapse; font-size:.9rem; }
+th,td{ padding:.5rem .6rem; border-bottom:1px solid var(--ln); text-align:left; white-space:nowrap; }
+th{ color:var(--mu); font-weight:500; }
+.cr{ color:var(--ok); } .dr{ color:var(--er); }

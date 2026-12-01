@@ -18,28 +18,11 @@ export default function VerifyPage() {
     const { data: ok, error } = await supabase.rpc("verify_otp", { p_code: code.trim() });
     setBusy(false);
     if (error || !ok) { setMsg("Incorrect or expired code."); return; }
+    sessionStorage.setItem("otp_ok", "1");
     const { data: sess } = await supabase.auth.getSession();
     const uid = sess.session?.user.id;
     const { data: p } = await supabase.from("profiles").select("role").eq("id", uid).single();
-    if (!p || !["user", "admin", "officer"].includes(p.role)) {
-      await supabase.auth.signOut();
-      setMsg("Account role could not be verified. Please sign in again.");
-      return;
-    }
-    const adminFlow = sessionStorage.getItem("auth_flow") === "admin";
-    if (adminFlow && !["admin", "officer"].includes(p.role)) {
-      await supabase.auth.signOut();
-      setMsg("This account is not authorized for admin access.");
-      return;
-    }
-    if (!adminFlow && p.role !== "user") {
-      await supabase.auth.signOut();
-      setMsg("Please use the administrator sign-in page.");
-      return;
-    }
-    sessionStorage.setItem("otp_ok", "1");
-    sessionStorage.removeItem("auth_flow");
-    router.push(p.role === "user" ? "/dashboard" : "/admin/dashboard");
+    router.push(p?.role === "user" ? "/dashboard" : "/admin");
   }
 
   return (
