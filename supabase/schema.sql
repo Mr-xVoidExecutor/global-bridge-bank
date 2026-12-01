@@ -133,7 +133,28 @@ create policy cb_sel on public.content_blocks for select using (published or is_
 create function public.log_action(p_action text,p_target text,p_details jsonb) returns void language sql security definer set search_path=public as
  $$ insert into audit_log(actor,action,target,details) values (auth.uid(),p_action,p_target,p_details) $$;
 
-create function public.gen_acc_no() returns text language sql as $$ select '20'||lpad((floor(random()*1e10))::bigint::text,10,'0') $$;
+create sequence public.acc_serial start 1000001 minvalue 1000001;
+create function public.luhn_check_digit(p_base text) returns int language plpgsql immutable as $$
+declare i int; d int; s int := 0; dbl boolean := true;
+begin
+  for i in reverse length(p_base)..1 loop
+    d := substr(p_base,i,1)::int;
+    if dbl then d := d*2; if d>9 then d := d-9; end if; end if;
+    s := s+d; dbl := not dbl;
+  end loop;
+  return (10 - (s % 10)) % 10;
+end $$;
+-- Account number: BBB(branch 101) + TT(10 savings / 20 current) + 7-digit serial + Luhn check digit = 13 digits
+create function public.gen_acc_no(p_type text default 'savings') returns text language plpgsql set search_path=public as $$
+declare v_base text; v_no text; v_code text := case when p_type='current' then '20' else '10' end;
+begin
+  loop
+    v_base := '101' || v_code || nextval('public.acc_serial')::text;
+    v_no := v_base || public.luhn_check_digit(v_base)::text;
+    exit when not exists (select 1 from accounts where acc_no=v_no);
+  end loop;
+  return v_no;
+end $$;
 
 create function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$
 declare v_acc uuid;
@@ -297,7 +318,7 @@ create function public.admin_open_account(p_user uuid,p_type text) returns uuid 
 declare v_id uuid;
 begin
   if not is_admin() then raise exception 'Not authorized'; end if;
-  insert into accounts(user_id,type,acc_no) values (p_user,p_type,gen_acc_no()) returning id into v_id;
+  insert into accounts(user_id,type,acc_no) values (p_user,p_type,gen_acc_no(p_type)) returning id into v_id;
   insert into cards(account_id,last4) values (v_id, lpad((floor(random()*10000))::int::text,4,'0'));
   perform log_action('open_account',v_id::text,jsonb_build_object('user',p_user,'type',p_type));
   return v_id;

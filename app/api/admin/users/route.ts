@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       if (!acc) {
         let accNo = manualNo;
         if (!manual) {
-          const { data: gen } = await sb.rpc("gen_acc_no");
+          const { data: gen } = await sb.rpc("gen_acc_no", { p_type: accType });
           accNo = String(gen || "");
         }
         const { data: created, error: ae } = await sb.from("accounts").insert({ user_id: uid, type: accType, acc_no: accNo }).select("id,acc_no").single();
@@ -68,9 +68,14 @@ export async function POST(req: NextRequest) {
       } else {
         const patch: Record<string, unknown> = { type: accType };
         if (manual) patch.acc_no = manualNo;
+        else if (accType === "current") {
+          // The trigger made a savings-coded number; issue a current-coded one instead.
+          const { data: gen } = await sb.rpc("gen_acc_no", { p_type: "current" });
+          if (gen) patch.acc_no = String(gen);
+        }
         const { error: ue } = await sb.from("accounts").update(patch).eq("id", acc.id);
         if (ue) return rollback(ue.message.includes("duplicate") ? "This account number is already in use." : `Account update failed: ${ue.message}`);
-        if (manual) acc = { ...acc, acc_no: manualNo };
+        if (patch.acc_no) acc = { ...acc, acc_no: String(patch.acc_no) };
       }
 
       if (deposit > 0) {

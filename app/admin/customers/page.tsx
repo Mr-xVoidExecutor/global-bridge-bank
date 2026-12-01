@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/lib/auth";
 import { adminApi } from "@/lib/api";
-import { tk } from "@/lib/format";
+import { tk, fmtAcc } from "@/lib/format";
 
 type Row = { id: string; full_name: string; email: string; kyc_status: string; accounts: { acc_no: string; balance: number; status: string }[] };
 
@@ -30,7 +30,7 @@ export default function CustomersPage() {
     } catch (e: any) { setMsg({ t: "err", text: e.message }); }
   }
 
-  const filtered = rows.filter((r) => !q || r.full_name?.toLowerCase().includes(q.toLowerCase()) || r.email?.toLowerCase().includes(q.toLowerCase()) || r.accounts?.some((a) => a.acc_no.includes(q)));
+  const filtered = rows.filter((r) => !q || r.full_name?.toLowerCase().includes(q.toLowerCase()) || r.email?.toLowerCase().includes(q.toLowerCase()) || r.accounts?.some((a) => a.acc_no.includes(q.replace(/\D/g, "") || "\u0000")));
 
   return (
     <div>
@@ -48,7 +48,7 @@ export default function CustomersPage() {
               {filtered.length ? filtered.map((r) => (
                 <tr key={r.id}>
                   <td className="font-semibold">{r.full_name}</td><td>{r.email}</td>
-                  <td>{(r.accounts || []).map((a) => a.acc_no).join(", ")}</td>
+                  <td>{(r.accounts || []).map((a) => fmtAcc(a.acc_no)).join(", ")}</td>
                   <td>{tk((r.accounts || []).reduce((s, a) => s + Number(a.balance), 0))}</td>
                   <td><span className="tag">{r.kyc_status}</span></td>
                   <td>

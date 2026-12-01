@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabaseClient";
-import { tk, dt } from "@/lib/format";
+import { tk, dt, fmtAcc } from "@/lib/format";
 import type { Tx } from "@/lib/types";
 
 export default function DashboardOverview() {
@@ -30,7 +30,7 @@ export default function DashboardOverview() {
               <span className="tag">{a.type === "savings" ? "Savings" : "Current"}</span>
               <span className="text-xs" style={{ color: "var(--mu)" }}>{a.status === "active" ? "Active" : "Frozen"}</span>
             </div>
-            <div className="mt-3 text-sm" style={{ color: "var(--mu)" }}>Account No: {a.acc_no}</div>
+            <div className="mt-3 text-sm" style={{ color: "var(--mu)" }}>Account No: {fmtAcc(a.acc_no)}</div>
             <div className="mt-1 text-2xl font-bold">{tk(a.balance)}</div>
           </div>
         ))}

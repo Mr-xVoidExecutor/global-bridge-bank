@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { adminApi } from "@/lib/api";
-import { tk } from "@/lib/format";
+import { tk, fmtAcc } from "@/lib/format";
 
 const empty = { full_name: "", email: "", phone: "", password: "", acc_type: "savings", deposit: "0", acc_no_mode: "auto", acc_no: "" };
 
@@ -47,7 +47,7 @@ export default function NewAccountPage() {
         <div className="card mb-4 p-4" style={{ borderColor: "#86EFAC", background: "#F0FDF4" }}>
           <div className="font-bold" style={{ color: "var(--ok)" }}>Account opened for {done.name}</div>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            <div className="rounded-lg bg-white p-3"><div className="label" style={{ margin: 0 }}>Account number</div><div className="text-xl font-extrabold tracking-wider">{done.acc_no}</div></div>
+            <div className="rounded-lg bg-white p-3"><div className="label" style={{ margin: 0 }}>Account number</div><div className="text-xl font-extrabold tracking-wider">{fmtAcc(done.acc_no)}</div><div className="text-xs" style={{ color: "var(--mu)" }}>Customer logs in with digits only: {done.acc_no}</div></div>
             <div className="rounded-lg bg-white p-3"><div className="label" style={{ margin: 0 }}>Login PIN</div><div className="text-xl font-extrabold tracking-wider">{done.pin}</div></div>
           </div>
           <p className="mt-2 text-xs" style={{ color: "var(--mu)" }}>Give these to the account holder. The PIN cannot be viewed again later (it can be reset).</p>
@@ -76,7 +76,7 @@ export default function NewAccountPage() {
               <input className="input" inputMode="numeric" maxLength={20} value={form.acc_no} onChange={(e) => set("acc_no", e.target.value.replace(/\D/g, ""))} placeholder="e.g. 2012345678" />
             </div>
           ) : (
-            <p className="mt-2 text-sm" style={{ color: "var(--mu)" }}>A unique account number will be generated automatically and shown after the account is opened.</p>
+            <p className="mt-2 text-sm" style={{ color: "var(--mu)" }}>A unique 13-digit number is generated automatically: Branch (3) + Product (2: 10 Savings, 20 Current) + Serial (7) + Check digit (1), for example 101-10-1000001-8.</p>
           )}
 
           <div className="mt-6 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--pr)" }}>3 · Access &amp; funding</div>
