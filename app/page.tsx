@@ -32,7 +32,7 @@ const fallbackRows = ["Deposit Accounts", "Send Money Abroad", "Loans & FDR", "C
 const whys = [
   { icon: "🌍", title: "Global reach", body: "Send money to bank accounts and mobile wallets in many countries." },
   { icon: "💡", title: "Transparent fees", body: "See the exact fee and the amount your recipient gets before you send." },
-  { icon: "🔒", title: "Secure sign-in", body: "Two-step verification protects every customer login." },
+  { icon: "🔒", title: "Secure sign-in", body: "Account number and PIN sign-in with automatic lock after repeated failed attempts." },
   { icon: "🪪", title: "Simple KYC", body: "Submit your ID and selfie online from your dashboard." },
   { icon: "💳", title: "Card control", body: "Block or unblock your cards yourself, any time." },
   { icon: "📄", title: "Clear statements", body: "Filter your transactions, download CSV or print a statement." },
@@ -55,7 +55,8 @@ const steps = [
 ];
 
 const securityPoints = [
-  "Two-step verification at every sign-in",
+  "Sign in with your account number and secret PIN",
+  "Automatic lock after repeated failed sign-in attempts",
   "Identity (KYC) review before international transfers",
   "Account freeze controls for our staff",
   "Staff actions are recorded in an audit log",
@@ -197,7 +198,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 pt-8">
         <Reveal>
           <div className="card grid overflow-hidden sm:grid-cols-4">
-            {[[`${COUNTRIES.length}`, "destination countries"], ["24/7", "online banking"], ["1%", "transfer fee, minimum BDT 100"], ["2-step", "login verification"]].map((x, i) => (
+            {[[`${COUNTRIES.length}`, "destination countries"], ["24/7", "online banking"], ["1%", "transfer fee, minimum BDT 100"], ["PIN", "secured account sign-in"]].map((x, i) => (
               <div key={i} className="border-b p-5 sm:border-b-0 sm:border-r last:border-0" style={{ borderColor: "var(--ln)" }}>
                 <b className="block text-2xl font-extrabold" style={{ color: "var(--pr)" }}>{x[0]}</b>
                 <span className="text-sm" style={{ color: "var(--mu)" }}>{x[1]}</span>
@@ -398,10 +399,10 @@ export default function Home() {
           <div className="promo indigo flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center" style={{ padding: "2rem" }}>
             <div>
               <h3 className="text-xl font-extrabold sm:text-2xl">Ready to get started?</h3>
-              <p className="mt-1 text-sm" style={{ opacity: 0.9 }}>Sign in to your account, or contact us to open one.</p>
+              <p className="mt-1 text-sm" style={{ opacity: 0.9 }}>Sign in to Internet Banking, or contact us to open an account.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/login" className="btn gold">Customer Login</Link>
+              <Link href="/login" className="btn gold">Internet Banking Login</Link>
               <Link href="/contact" className="btn outline" style={{ borderColor: "#fff", color: "#fff" }}>Contact us</Link>
             </div>
           </div>
