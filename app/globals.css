@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg:#F1F5F6; --sf:#ffffff; --ink:#12202A; --mu:#5A6B75; --pr:#0E4D4F; --pr2:#0A3A3C;
+  --ac:#C9962B; --ln:#D5E0E3; --ok:#1B7A4B; --er:#B3261E; --on:#ffffff;
+}
+.dark{
+  --bg:#0C1417; --sf:#142125; --ink:#E6EEF0; --mu:#93A5AD; --pr:#3AA6A8; --pr2:#2B8587;
+  --ac:#C9962B; --ln:#25363C; --ok:#4CC48A; --er:#FF8A80; --on:#06191A;
+  color-scheme: dark;
+}
+html{ scroll-padding-top: 64px; }
+body{
+  background: var(--bg); color: var(--ink);
+  font-family: 'Inter','Segoe UI',sans-serif;
+}
+.card{ background: var(--sf); border:1px solid var(--ln); border-radius: 12px; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:.4rem; background:var(--pr); color:var(--on); border:0; border-radius:9px; padding:.6rem 1.1rem; font-weight:600; cursor:pointer; }
+.btn:hover{ opacity:.92; }
+.btn.outline{ background:transparent; color:var(--pr); border:1.5px solid var(--pr); }
+.btn.danger{ background:var(--er); color:#fff; }
+.btn.sm{ padding:.35rem .7rem; font-size:.875rem; }
+.input{ width:100%; padding:.6rem .75rem; border:1px solid var(--ln); border-radius:8px; background:var(--bg); color:var(--ink); }
+.label{ display:block; font-size:.825rem; color:var(--mu); margin:.5rem 0 .25rem; }
+.tag{ font-size:.75rem; padding:.1rem .5rem; border-radius:10px; background:var(--bg); border:1px solid var(--ln); }
+table{ width:100%; border-collapse:collapse; font-size:.9rem; }
+th,td{ padding:.5rem .6rem; border-bottom:1px solid var(--ln); text-align:left; white-space:nowrap; }
+th{ color:var(--mu); font-weight:500; }
+.cr{ color:var(--ok); } .dr{ color:var(--er); }
