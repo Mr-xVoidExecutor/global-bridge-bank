@@ -1,64 +1,60 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { tk } from "@/lib/format";
+import { supabase } from "@/lib/supabaseClient";
+import { tk, dt } from "@/lib/format";
+import type { Tx } from "@/lib/types";
 
-const tabs = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/transfer", label: "Send Money" },
-  { href: "/dashboard/internal", label: "Transfer Between My Accounts" },
-  { href: "/dashboard/beneficiaries", label: "Beneficiaries" },
-  { href: "/dashboard/statement", label: "Statement" },
-  { href: "/dashboard/loans", label: "Loans & FDR" },
-  { href: "/dashboard/cards", label: "Cards" },
-  { href: "/dashboard/notifications", label: "Notifications" },
-  { href: "/dashboard/profile", label: "Edit Profile" },
-  { href: "/dashboard/settings", label: "Settings" },
-];
-
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { loading, userId, profile, accounts } = useAuth();
-  const router = useRouter();
-  const pathname = usePathname();
+export default function DashboardOverview() {
+  const { accounts } = useAuth();
+  const [rows, setRows] = useState<Tx[]>([]);
 
   useEffect(() => {
-    if (loading) return;
-    if (!userId) { router.replace("/login"); return; }
-    if (profile && profile.role !== "user") router.replace("/admin/dashboard");
-  }, [loading, userId, profile, router]);
-
-  if (loading || !profile) return <div className="px-4 py-10 text-center">Loading...</div>;
-  const total = accounts.reduce((s, a) => s + Number(a.balance), 0);
+    if (!accounts.length) return;
+    supabase
+      .from("transactions")
+      .select("*")
+      .in("account_id", accounts.map((a) => a.id))
+      .order("created_at", { ascending: false })
+      .limit(5)
+      .then(({ data }) => setRows((data as Tx[]) || []));
+  }, [accounts]);
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
-      <div className="rounded-2xl p-4 text-white sm:p-5" style={{ background: "var(--pr2)" }}>
-        <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-bold sm:h-16 sm:w-16"
-               style={{ background: "var(--ac)", color: "#1a1200" }}>
-            {profile.photo ? <img src={profile.photo} alt="Profile" className="h-full w-full object-cover" /> : (profile.full_name || "?").charAt(0)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="break-words text-sm sm:text-base" style={{ color: "#C8DCDD" }}>Welcome, {profile.full_name}</div>
-            <div className="break-words text-xl font-bold sm:text-2xl">{tk(total)}</div>
-            <div className="text-xs" style={{ color: "#C8DCDD" }}>
-              KYC: {profile.kyc_status === "verified" ? "Verified" : profile.kyc_status === "pending" ? "Under review" : profile.kyc_status === "rejected" ? "Rejected" : "Not submitted"}
+    <div className="grid gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {accounts.map((a) => (
+          <div key={a.id} className="card p-4">
+            <div className="flex items-center justify-between">
+              <span className="tag">{a.type === "savings" ? "Savings" : "Current"}</span>
+              <span className="text-xs" style={{ color: "var(--mu)" }}>{a.status === "active" ? "Active" : "Frozen"}</span>
             </div>
+            <div className="mt-3 text-sm" style={{ color: "var(--mu)" }}>Account No: {a.acc_no}</div>
+            <div className="mt-1 text-2xl font-bold">{tk(a.balance)}</div>
           </div>
+        ))}
+        {!accounts.length && <div className="card p-4 text-sm">No accounts found.</div>}
+      </div>
+
+      <div className="card p-4">
+        <div className="flex items-center justify-between">
+          <h4 className="font-semibold">Recent transactions</h4>
+          <Link href="/dashboard/statement" className="text-sm" style={{ color: "var(--pr)" }}>View all</Link>
+        </div>
+        <div className="mt-3 grid gap-2">
+          {rows.map((t) => (
+            <div key={t.id} className="flex items-center justify-between gap-3 text-sm">
+              <div className="min-w-0">
+                <div className="truncate font-medium">{t.descr || t.kind}</div>
+                <div className="text-xs" style={{ color: "var(--mu)" }}>{dt(t.created_at)} · {t.status}</div>
+              </div>
+              <div className="shrink-0 font-semibold">{tk(t.amount)}</div>
+            </div>
+          ))}
+          {!rows.length && <div className="text-sm" style={{ color: "var(--mu)" }}>No transactions yet.</div>}
         </div>
       </div>
-      <nav aria-label="Account navigation" className="mt-4 flex gap-2 overflow-x-auto pb-2">
-        {tabs.map((t) => (
-          <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}
-            className="tag shrink-0 px-3 py-2"
-            style={pathname === t.href ? { background: "var(--pr)", color: "#fff", borderColor: "var(--pr)" } : {}}>
-            {t.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="mt-4 min-w-0 sm:mt-5">{children}</div>
     </div>
   );
 }
