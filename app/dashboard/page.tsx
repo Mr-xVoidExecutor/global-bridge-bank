@@ -1,60 +1,64 @@
 "use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
-import { tk, dt } from "@/lib/format";
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
-import type { Tx } from "@/lib/types";
+import { tk } from "@/lib/format";
 
-export default function DashboardOverview() {
-  const { profile, accounts } = useAuth();
-  const [recent, setRecent] = useState<Tx[]>([]);
+const tabs = [
+  { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/transfer", label: "Send Money" },
+  { href: "/dashboard/internal", label: "Transfer Between My Accounts" },
+  { href: "/dashboard/beneficiaries", label: "Beneficiaries" },
+  { href: "/dashboard/statement", label: "Statement" },
+  { href: "/dashboard/loans", label: "Loans & FDR" },
+  { href: "/dashboard/cards", label: "Cards" },
+  { href: "/dashboard/notifications", label: "Notifications" },
+  { href: "/dashboard/profile", label: "Edit Profile" },
+  { href: "/dashboard/settings", label: "Settings" },
+];
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { loading, userId, profile, accounts } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!accounts.length) return;
-    supabase.from("transactions").select("*").in("account_id", accounts.map((a) => a.id))
-      .order("created_at", { ascending: false }).limit(5).then(({ data }) => setRecent((data as Tx[]) || []));
-  }, [accounts]);
+    if (loading) return;
+    if (!userId) { router.replace("/login"); return; }
+    if (profile && profile.role !== "user") router.replace("/admin/dashboard");
+  }, [loading, userId, profile, router]);
+
+  if (loading || !profile) return <div className="px-4 py-10 text-center">Loading...</div>;
+  const total = accounts.reduce((s, a) => s + Number(a.balance), 0);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <div className="card p-4">
-        <h4 className="font-semibold">My Accounts</h4>
-        <div className="mt-2 space-y-2">
-          {accounts.map((a) => (
-            <div key={a.id} className="flex items-center justify-between rounded-lg p-2" style={{ background: "var(--bg)" }}>
-              <div>
-                <div className="font-medium">{a.type === "savings" ? "Savings" : "Current"} &middot; {a.acc_no}</div>
-                <div className="text-xs" style={{ color: "var(--mu)" }}>SWIFT: GBITBDDH &middot; Status: {a.status === "active" ? "Active" : "Frozen"}</div>
-              </div>
-              <div className="font-semibold">{tk(a.balance)}</div>
+    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+      <div className="rounded-2xl p-4 text-white sm:p-5" style={{ background: "var(--pr2)" }}>
+        <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-bold sm:h-16 sm:w-16"
+               style={{ background: "var(--ac)", color: "#1a1200" }}>
+            {profile.photo ? <img src={profile.photo} alt="Profile" className="h-full w-full object-cover" /> : (profile.full_name || "?").charAt(0)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="break-words text-sm sm:text-base" style={{ color: "#C8DCDD" }}>Welcome, {profile.full_name}</div>
+            <div className="break-words text-xl font-bold sm:text-2xl">{tk(total)}</div>
+            <div className="text-xs" style={{ color: "#C8DCDD" }}>
+              KYC: {profile.kyc_status === "verified" ? "Verified" : profile.kyc_status === "pending" ? "Under review" : profile.kyc_status === "rejected" ? "Rejected" : "Not submitted"}
             </div>
-          ))}
+          </div>
         </div>
       </div>
-      <div className="card p-4">
-        <h4 className="font-semibold">Personal Information</h4>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt style={{ color: "var(--mu)" }}>Name</dt><dd>{profile?.full_name}</dd>
-          <dt style={{ color: "var(--mu)" }}>Email</dt><dd>{profile?.email}</dd>
-          <dt style={{ color: "var(--mu)" }}>Phone</dt><dd>{profile?.phone || "-"}</dd>
-          <dt style={{ color: "var(--mu)" }}>NID</dt><dd>{profile?.nid || "-"}</dd>
-          <dt style={{ color: "var(--mu)" }}>Address</dt><dd>{profile?.addr || "-"}</dd>
-        </dl>
-      </div>
-      <div className="card p-4 lg:col-span-2">
-        <h4 className="font-semibold">Recent Transactions</h4>
-        <div className="mt-2 overflow-x-auto">
-          <table>
-            <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
-            <tbody>
-              {recent.length ? recent.map((t) => (
-                <tr key={t.id}><td>{dt(t.created_at)}</td><td>{t.kind}</td><td style={{ whiteSpace: "normal", minWidth: 200 }}>{t.descr}</td>
-                  <td className={t.amount >= 0 ? "cr" : "dr"}>{t.amount >= 0 ? "+" : "-"}{tk(Math.abs(t.amount))}</td><td><span className="tag">{t.status}</span></td></tr>
-              )) : (<tr><td colSpan={5}>No transactions yet.</td></tr>)}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <nav aria-label="Account navigation" className="mt-4 flex gap-2 overflow-x-auto pb-2">
+        {tabs.map((t) => (
+          <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}
+            className="tag shrink-0 px-3 py-2"
+            style={pathname === t.href ? { background: "var(--pr)", color: "#fff", borderColor: "var(--pr)" } : {}}>
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-4 min-w-0 sm:mt-5">{children}</div>
     </div>
   );
 }
