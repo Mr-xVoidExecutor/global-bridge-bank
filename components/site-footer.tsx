@@ -42,7 +42,7 @@ export function SiteFooter() {
             <div className="mt-3 grid gap-2">
               <Link href="/faq" className="hover:underline">Help &amp; FAQ</Link>
               <Link href="/contact" className="hover:underline">Contact us</Link>
-              <Link href="/login" className="hover:underline">Customer login</Link>
+              <Link href="/login" className="hover:underline">Internet Banking login</Link>
             </div>
           </div>
           <div>
