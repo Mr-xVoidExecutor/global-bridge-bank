@@ -27,7 +27,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (loading) return;
     if (!userId) { router.replace("/login"); return; }
     if (typeof window !== "undefined" && sessionStorage.getItem("otp_ok") !== "1") { router.replace("/login"); return; }
-    if (profile && profile.role !== "user") router.replace("/admin");
+    if (profile && profile.role !== "user") router.replace("/admin/dashboard");
   }, [loading, userId, profile, router]);
 
   if (loading || !profile) return <div className="px-4 py-10 text-center">Loading...</div>;
