@@ -34,6 +34,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       return;
     }
     if (profile?.role === "user") router.replace("/dashboard");
+    else if (isAdminLogin && profile && ["admin", "officer"].includes(profile.role)) router.replace("/admin/dashboard");
   }, [loading, userId, profile, router, isAdminLogin]);
 
   if (isAdminLogin && !userId) return <>{children}</>;
