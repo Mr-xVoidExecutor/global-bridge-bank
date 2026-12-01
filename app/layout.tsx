@@ -6,25 +6,30 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
-  title: "Global Bridge International Trust Bank Limited",
-  description: "Fictional banking demo project — no real money is moved.",
+  title: {
+    default: "Global Bridge International Trust Bank Limited | Corporate & Personal Banking",
+    template: "%s | Global Bridge International Trust Bank Limited",
+  },
+  description:
+    "Secure international banking, cross-border wealth management, corporate finance, and global digital treasury solutions.",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#0E4D4F",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
+      <body className="antialiased">
         <ThemeProvider>
           <AuthProvider>
-            <div className="px-3 py-1 text-center text-xs sm:px-4" style={{ background: "#FFF3CD", color: "#5c4400" }}>
-              This is a demo prototype. Fictional bank — no real money is transferred.
-            </div>
             <SiteHeader />
             <main className="min-h-[60vh]">{children}</main>
             <SiteFooter />
