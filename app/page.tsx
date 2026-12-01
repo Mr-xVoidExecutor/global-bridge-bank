@@ -38,7 +38,7 @@ export default function Home() {
               To a bank account or a mobile wallet, wherever you like. See the cost upfront — no hidden charges.
             </p>
             <div className="mt-6 flex gap-3">
-              <Link href="/login" className="btn" style={{ background: "var(--ac)", color: "#1a1200" }}>Access your account</Link>
+              <Link href="/login" className="btn" style={{ background: "var(--ac)", color: "#1a1200" }}>Customer Login</Link>
               <Link href="#rates" className="btn outline" style={{ borderColor: "#fff", color: "#fff" }}>View today's rates</Link>
             </div>
           </div>
