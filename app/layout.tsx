@@ -4,30 +4,25 @@ import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/lib/theme";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Global Bridge International Trust Bank Limited | Corporate & Personal Banking",
-    template: "%s | Global Bridge International Trust Bank Limited",
-  },
-  description:
-    "Secure international banking, cross-border wealth management, corporate finance, and global digital treasury solutions.",
-  icons: {
-    icon: "/favicon.svg",
-  },
+  title: SITE.legalName,
+  description: SITE.tagline,
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0E4D4F",
+  themeColor: "#0B86CC",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="antialiased">
+      <body>
         <ThemeProvider>
           <AuthProvider>
             <SiteHeader />
