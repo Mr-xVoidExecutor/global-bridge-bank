@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
@@ -36,9 +37,9 @@ export default function AdminDashboard() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map(([label, value, href]) => (
-        <Link key={label} href={href} className="card p-4 hover:opacity-90">
+        <Link key={label} href={href} className="card hover p-5">
           <div className="text-sm" style={{ color: "var(--mu)" }}>{label}</div>
-          <div className="mt-1 text-2xl font-bold" style={{ color: "var(--pr)" }}>{value}</div>
+          <div className="mt-1 text-2xl font-extrabold" style={{ color: "var(--pr)" }}>{value}</div>
         </Link>
       ))}
     </div>
