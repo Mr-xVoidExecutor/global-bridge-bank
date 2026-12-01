@@ -33,24 +33,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const adminOnly = ["/admin/rates", "/admin/content", "/admin/admins"];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Admin Panel</h1>
-        <span className="tag">Signed in as {profile.role === "admin" ? "Administrator" : "Officer"}: {profile.full_name}</span>
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 sm:py-6">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Admin Panel</h1>
+        <span className="tag w-fit">Signed in as {profile.role === "admin" ? "Administrator" : "Officer"}: {profile.full_name}</span>
       </div>
-      <div className="mt-4 grid gap-5 lg:grid-cols-[220px_1fr]">
-        <aside className="card flex flex-row flex-wrap gap-1 p-2 lg:flex-col lg:p-3">
-          {nav.map((n) => {
-            const disabled = profile.role !== "admin" && adminOnly.includes(n.href);
-            return disabled ? null : (
-              <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm"
-                style={pathname === n.href ? { background: "var(--pr)", color: "#fff" } : { color: "var(--ink)" }}>
-                {n.label}
-              </Link>
-            );
-          })}
+      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-5">
+        <aside className="card p-2 sm:p-3">
+          <nav aria-label="Admin navigation" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+            {nav.map((n) => {
+              const disabled = profile.role !== "admin" && adminOnly.includes(n.href);
+              return disabled ? null : (
+                <Link key={n.href} href={n.href} aria-current={pathname === n.href ? "page" : undefined}
+                  className="shrink-0 rounded-lg px-3 py-2.5 text-sm lg:w-full"
+                  style={pathname === n.href ? { background: "var(--pr)", color: "#fff" } : { color: "var(--ink)" }}>
+                  {n.label}
+                </Link>
+              );
+            })}
+          </nav>
         </aside>
-        <div>{children}</div>
+        <div className="min-w-0">{children}</div>
       </div>
     </div>
   );
