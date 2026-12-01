@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 
 const nav = [
-  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/dashboard", label: "Dashboard" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/transactions", label: "Transactions" },
   { href: "/admin/loans", label: "Loans & FDR" },
@@ -21,17 +21,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { loading, userId, profile } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const isAdminLogin = pathname === "/admin";
 
   useEffect(() => {
     if (loading) return;
-    if (!userId) { router.replace("/login"); return; }
-    if (typeof window !== "undefined" && sessionStorage.getItem("otp_ok") !== "1") { router.replace("/login"); return; }
-    if (profile && profile.role === "user") router.replace("/dashboard");
-  }, [loading, userId, profile, router]);
+    if (!userId) {
+      if (!isAdminLogin) router.replace("/admin");
+      return;
+    }
+    if (typeof window !== "undefined" && sessionStorage.getItem("otp_ok") !== "1") {
+      router.replace("/admin");
+      return;
+    }
+    if (profile?.role === "user") router.replace("/dashboard");
+  }, [loading, userId, profile, router, isAdminLogin]);
 
+  if (isAdminLogin && !userId) return <>{children}</>;
   if (loading || !profile) return <div className="px-4 py-10 text-center">Loading...</div>;
-  const adminOnly = ["/admin/rates", "/admin/content", "/admin/admins"];
+  if (profile.role === "user") return <div className="px-4 py-10 text-center">Redirecting...</div>;
 
+  const adminOnly = ["/admin/rates", "/admin/content", "/admin/admins"];
   return (
     <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 sm:py-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
