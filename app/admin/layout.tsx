@@ -29,10 +29,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       if (!isAdminLogin) router.replace("/admin");
       return;
     }
-    if (typeof window !== "undefined" && sessionStorage.getItem("otp_ok") !== "1") {
-      router.replace("/admin");
-      return;
-    }
     if (profile?.role === "user") router.replace("/dashboard");
     else if (isAdminLogin && profile && ["admin", "officer"].includes(profile.role)) router.replace("/admin/dashboard");
   }, [loading, userId, profile, router, isAdminLogin]);
@@ -56,7 +52,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               return disabled ? null : (
                 <Link key={n.href} href={n.href} aria-current={pathname === n.href ? "page" : undefined}
                   className="shrink-0 rounded-lg px-3 py-2.5 text-sm lg:w-full"
-                  style={pathname === n.href ? { background: "var(--pr)", color: "#fff" } : { color: "var(--ink)" }}>
+                  style={pathname === n.href ? { background: "var(--pr)", color: "var(--on)" } : { color: "var(--ink)" }}>
                   {n.label}
                 </Link>
               );
