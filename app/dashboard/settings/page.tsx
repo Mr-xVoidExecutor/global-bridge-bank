@@ -5,26 +5,28 @@ import { useTheme } from "@/lib/theme";
 
 export default function SettingsPage() {
   const { dark, toggle } = useTheme();
-  const [pw, setPw] = useState(""); const [pw2, setPw2] = useState("");
+  const [pin, setPin] = useState(""); const [pin2, setPin2] = useState("");
   const [msg, setMsg] = useState<{ t: "ok" | "err"; text: string } | null>(null);
 
-  async function changePw(e: React.FormEvent) {
+  async function changePin(e: React.FormEvent) {
     e.preventDefault();
-    if (pw.length < 6) { setMsg({ t: "err", text: "Password must be at least 6 characters." }); return; }
-    if (pw !== pw2) { setMsg({ t: "err", text: "The two passwords do not match." }); return; }
-    const { error } = await supabase.auth.updateUser({ password: pw });
-    setMsg(error ? { t: "err", text: error.message } : { t: "ok", text: "Password changed." });
-    setPw(""); setPw2("");
+    if (!/^\d{6}$/.test(pin)) { setMsg({ t: "err", text: "PIN must be exactly 6 digits." }); return; }
+    if (pin !== pin2) { setMsg({ t: "err", text: "The two PINs do not match." }); return; }
+    const { error } = await supabase.auth.updateUser({ password: pin });
+    setMsg(error ? { t: "err", text: error.message } : { t: "ok", text: "PIN changed." });
+    setPin(""); setPin2("");
   }
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <form onSubmit={changePw} className="card p-4">
-        <h4 className="font-semibold">Change Password</h4>
-        <label className="label">New password</label><input className="input" type="password" value={pw} onChange={(e) => setPw(e.target.value)} />
-        <label className="label">Confirm password</label><input className="input" type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+      <form onSubmit={changePin} className="card p-4">
+        <h4 className="font-semibold">Change PIN</h4>
+        <label className="label">New PIN (6 digits)</label>
+        <input className="input" type="password" inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
+        <label className="label">Confirm PIN</label>
+        <input className="input" type="password" inputMode="numeric" maxLength={6} value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ""))} />
         {msg && <div className="mt-3 rounded-lg p-2 text-sm" style={{ background: "var(--bg)", color: msg.t === "err" ? "var(--er)" : "var(--ok)" }}>{msg.text}</div>}
-        <button className="btn mt-4">Update Password</button>
+        <button className="btn mt-4">Update PIN</button>
       </form>
       <div className="card p-4">
         <h4 className="font-semibold">Display</h4>
