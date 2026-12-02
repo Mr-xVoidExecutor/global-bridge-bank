@@ -7,6 +7,14 @@
 গ্রাহক: Login + 2-step verification (demo OTP), Dashboard overview, Send money abroad (KYC-gated), Transfer between own accounts, Beneficiaries, Statement (filter + CSV + print/PDF), Loans & FDR applications, Cards (block/unblock), Notifications, Profile edit + KYC upload, Password change, Dark mode.
 অ্যাডমিন: Dashboard stats, Customers (open account, adjust balance, freeze, KYC review, delete), Transactions review, Loans/FDR review, Rates & fee editor, Site content CMS (services/FAQ/news/branches), Contact messages, CSV reports, Audit log, Staff & roles (officer/admin).
 
+## নতুন কাস্টমার ড্যাশবোর্ড (আলাদা পেজ)
+- `/login`-এ **একাউন্ট নম্বর + ৬ ডিজিট PIN** দিলে `/dashboard` খোলে। এটি পাবলিক হেডার/ফুটার ছাড়া সম্পূর্ণ আলাদা পেজ।
+- উপরে প্রোফাইল কার্ড (ছবি, নাম, একাউন্ট নম্বর + কপি বাটন, ব্যালেন্স, KYC), নিচে সেকশন অনুযায়ী আইকন-গ্রিড: Banking, Transactions, Payments, Services, My account।
+- মেনু বদলাতে `lib/menu.ts` দেখুন। `soon: true` দেওয়া আইটেম (Add money, Scheduled, Pay bills, Mobile recharge) এখনো ব্যাকএন্ড ছাড়া, তাই "Soon" ব্যাজসহ বন্ধ থাকে।
+- **Send money:** দেশ বাছাই করে Bank account / Mobile wallet ট্যাব নিলে সেই দেশের ব্যাংক বা ওয়ালেটের তালিকা আসে (বাংলাদেশে বিকাশ, নগদ, রকেট, উপায় ইত্যাদি)। ডেটা: `lib/countries.ts`।
+- **লোগো:** অফিসিয়াল লোগো `public/logos/` ফোল্ডারে ফাইলের নাম মিলিয়ে রাখুন (তালিকা: `public/logos/README.md`)। না থাকলে ব্র্যান্ড-রঙের ব্যাজ দেখায়।
+- নতুন দেশের রেট যোগ করতে Supabase SQL Editor-এ `supabase/rates_more_countries.sql` একবার চালান।
+
 ## সেটআপ ধাপে ধাপে
 
 ### ১. Supabase

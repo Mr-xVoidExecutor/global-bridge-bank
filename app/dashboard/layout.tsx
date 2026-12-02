@@ -1,27 +1,20 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { tk } from "@/lib/format";
-
-const tabs = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/transfer", label: "Send Money" },
-  { href: "/dashboard/internal", label: "Transfer Between My Accounts" },
-  { href: "/dashboard/beneficiaries", label: "Beneficiaries" },
-  { href: "/dashboard/statement", label: "Statement" },
-  { href: "/dashboard/loans", label: "Loans & FDR" },
-  { href: "/dashboard/cards", label: "Cards" },
-  { href: "/dashboard/notifications", label: "Notifications" },
-  { href: "/dashboard/profile", label: "Edit Profile" },
-  { href: "/dashboard/settings", label: "Settings" },
-];
+import { useTheme } from "@/lib/theme";
+import { tk, fmtAcc, dateOnly } from "@/lib/format";
+import { Logo } from "@/components/logo";
+import { Icon } from "@/components/icons";
+import { ALL_ITEMS } from "@/lib/menu";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { loading, userId, profile, accounts } = useAuth();
+  const { loading, userId, profile, accounts, signOut } = useAuth();
+  const { dark, toggle } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  const [copied, setCopied] = useState("");
 
   useEffect(() => {
     if (loading) return;
@@ -30,34 +23,60 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [loading, userId, profile, router]);
 
   if (loading || !profile) return <div className="px-4 py-10 text-center">Loading...</div>;
+
+  const home = pathname === "/dashboard";
   const total = accounts.reduce((s, a) => s + Number(a.balance), 0);
+  const title = ALL_ITEMS.find((i) => i.href === pathname)?.label || "Dashboard";
+  const kyc = profile.kyc_status === "verified" ? ["Verified", "ok"] : profile.kyc_status === "pending" ? ["Under review", "wa"] : profile.kyc_status === "rejected" ? ["Rejected", "er"] : ["Not submitted", "wa"];
+
+  async function copy(no: string) {
+    try { await navigator.clipboard.writeText(no); setCopied(no); setTimeout(() => setCopied(""), 1800); } catch {}
+  }
+  async function out() { await signOut(); router.replace("/login"); }
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
-      <div className="rounded-2xl p-4 text-white sm:p-5" style={{ background: "var(--pr2)" }}>
-        <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-bold sm:h-16 sm:w-16"
-               style={{ background: "var(--ac)", color: "#1a1200" }}>
-            {profile.photo ? <img src={profile.photo} alt="Profile" className="h-full w-full object-cover" /> : (profile.full_name || "?").charAt(0)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="break-words text-sm sm:text-base" style={{ color: "#C8DCDD" }}>Welcome, {profile.full_name}</div>
-            <div className="break-words text-xl font-bold sm:text-2xl">{tk(total)}</div>
-            <div className="text-xs" style={{ color: "#C8DCDD" }}>
-              KYC: {profile.kyc_status === "verified" ? "Verified" : profile.kyc_status === "pending" ? "Under review" : profile.kyc_status === "rejected" ? "Rejected" : "Not submitted"}
-            </div>
-          </div>
+    <div className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/dashboard" aria-label="Dashboard home"><Logo size={36} /></Link>
+        <div className="flex items-center gap-2">
+          <button className="icon-btn" onClick={toggle} aria-label="Toggle color theme"><Icon name={dark ? "sun" : "moon"} size={18} /></button>
+          <button className="btn sm outline" onClick={out}><Icon name="out" size={16} />Sign out</button>
         </div>
       </div>
-      <nav aria-label="Customer navigation" className="mt-4 flex gap-2 overflow-x-auto pb-2">
-        {tabs.map((t) => (
-          <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}
-            className="tag shrink-0 px-3 py-2"
-            style={pathname === t.href ? { background: "var(--pr)", color: "#fff", borderColor: "var(--pr)" } : {}}>
-            {t.label}
+
+      {home ? (
+        <header className="me mt-4">
+          <Link href="/dashboard/profile" className="av" aria-label="Edit profile photo">
+            {profile.photo ? <img src={profile.photo} alt="Profile" /> : (profile.full_name || "?").charAt(0)}
+            <span className="cam"><Icon name="cam" size={15} /></span>
           </Link>
-        ))}
-      </nav>
+          <div className="min-w-0">
+            <h1 className="break-words text-xl font-extrabold sm:text-2xl">{profile.full_name}</h1>
+            <div className="sub">{profile.email}{profile.phone ? ` · ${profile.phone}` : ""}</div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {accounts.map((a) => (
+                <span key={a.id} className="acn">
+                  <span>{a.type === "savings" ? "Savings" : "Current"} {fmtAcc(a.acc_no)}</span>
+                  <button type="button" onClick={() => copy(a.acc_no)} aria-label="Copy account number">
+                    <Icon name={copied === a.acc_no ? "shield" : "copy"} size={15} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="bal">
+            <div><span>Total balance</span><b>{tk(total)}</b></div>
+            <span className={`pill ${kyc[1]}`}><Icon name="shield" size={14} />KYC {kyc[0].toLowerCase()}</span>
+            <small>Customer since {dateOnly(profile.created_at)}</small>
+          </div>
+        </header>
+      ) : (
+        <div className="mt-4 flex items-center gap-3">
+          <Link href="/dashboard" className="icon-btn" aria-label="Back to dashboard"><Icon name="back" size={18} /></Link>
+          <h1 className="text-xl font-extrabold sm:text-2xl">{title}</h1>
+        </div>
+      )}
+
       <div className="mt-4 min-w-0 sm:mt-5">{children}</div>
     </div>
   );
