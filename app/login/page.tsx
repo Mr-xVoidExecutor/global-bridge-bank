@@ -22,18 +22,23 @@ export default function LoginPage() {
     if (!/^\d{6}$/.test(pin)) { setMsg("Your PIN must be exactly 6 digits."); return; }
     setBusy(true);
     try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accNo: digits, pin }),
-      });
+        signal: ctrl.signal,
+      }).finally(() => clearTimeout(timer));
       const json = await res.json().catch(() => ({}));
       if (!res.ok) { setMsg(json.error || "Sign-in failed. Please try again."); setBusy(false); return; }
       const { error } = await supabase.auth.setSession({ access_token: json.access_token, refresh_token: json.refresh_token });
       if (error) { setMsg("Could not start your session. Please try again."); setBusy(false); return; }
       router.push("/dashboard");
-    } catch {
-      setMsg("Network error. Please check your connection and try again.");
+      // If the client-side navigation does not finish, fall back to a full page load.
+      setTimeout(() => { if (location.pathname === "/login") location.href = "/dashboard"; }, 4000);
+    } catch (err: any) {
+      setMsg(err?.name === "AbortError" ? "The server took too long to respond. Please try again in a minute." : "Network error. Please check your connection and try again.");
       setBusy(false);
     }
   }
